@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rekey</title>
+<meta name="description" content="rekey">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b0b0c'/><text x='16' y='22' font-family='monospace' font-size='19' font-weight='700' fill='%237cf2c4' text-anchor='middle'>r</text></svg>">
+<style>
+  :root { color-scheme: dark; --bg: #0b0b0c; --fg: #e8e6e1; --dim: #5c5b58; --accent: #7cf2c4; }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(70vmax 70vmax at 50% 45%, #17181b 0%, var(--bg) 55%);
+    color: var(--fg);
+    font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 { font-size: clamp(3.5rem, 15vw, 9rem); font-weight: 600; letter-spacing: -0.05em; cursor: default; }
+  h1::after { content: "_"; color: var(--accent); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  footer { position: fixed; bottom: 1.75rem; font-size: 0.75rem; letter-spacing: 0.12em; color: var(--dim); }
+  footer a { color: inherit; text-decoration: none; transition: color 0.2s; }
+  footer a:hover, footer a:focus-visible { color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { h1::after { animation: none; } }
+</style>
+</head>
+<body>
+<h1 aria-label="rekey"><span aria-hidden="true">rekey</span></h1>
+<footer><a href="mailto:info@rekey.cloud">info@rekey.cloud</a></footer>
+<script>
+  // Letters cycle through hex, then lock in left to right: the word "rekeys" itself.
+  const el = document.querySelector('h1 span'), word = el.textContent, hex = '0123456789abcdef';
+  let running = false;
+  function rekey() {
+    if (running) return;
+    running = true;
+    let t = 0;
+    const id = setInterval(() => {
+      el.textContent = [...word].map((c, i) => t > 6 + i * 4 ? c : hex[Math.random() * 16 | 0]).join('');
+      if (++t > 6 + word.length * 4) { clearInterval(id); running = false; }
+    }, 40);
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    rekey();
+    el.parentElement.addEventListener('mouseenter', rekey);
+  }
+</script>
+</body>
+</html>
